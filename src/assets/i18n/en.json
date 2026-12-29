@@ -1,7 +1,8 @@
 {
-  "test": "test",
   "Plugin information": "Plugin information",
-  "Request to plugin API": "Request to plugin API",
   "Request to platform": "Request to platform",
-  "sse": "Receive SSE"
+  "Request to plugin API": "Request to plugin API",
+  "Receive SSE": "Receive SSE",
+  "BPMN": "BPMN",
+  "Assets": "Assets"
 }

@@ -1,7 +1,2 @@
-import { PLUGIN_VERSION } from './version'
-
-export const environment = {
-  production: false,
-  version: PLUGIN_VERSION.version,
-  bauth: 'NAME:PASS'
-}
+// The publish CLI reads its own arguments. Local browser credentials stay in local/config.json.
+export const environment = {};

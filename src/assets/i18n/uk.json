@@ -1,7 +1,8 @@
 {
-  "test": "test",
-  "Plugin information": "Дані про платформу",
-  "Request to plugin API": "API запит на платформу",
-  "Request to platform": "Запит на платформу",
-  "sse": "Отримання SSE"
+  "Plugin information": "Інформація про плагін",
+  "Request to platform": "Запит до платформи",
+  "Request to plugin API": "Запит до API плагіна",
+  "Receive SSE": "Події SSE",
+  "BPMN": "BPMN",
+  "Assets": "Ресурси"
 }

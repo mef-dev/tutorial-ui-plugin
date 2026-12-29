@@ -1,21 +1,14 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, inject } from '@angular/core';
 import { PlatformApiService } from '../../services/platform-api.service';
-import { Observable } from 'rxjs';
-import { WorkflowDTO } from '../../models/workflow.dto';
+import { ResponseComponent } from '../response.component';
 
 @Component({
   selector: 'app-plugin-info',
+  imports: [ResponseComponent],
   templateUrl: './plugin-info.component.html',
-  styleUrls: ['./plugin-info.component.scss']
+  styles: ['button { margin: 0 .5rem .5rem 0; padding: .5rem 1rem; cursor: pointer; }'],
 })
-export class PluginInfoComponent implements OnInit {
-
-  pluginData: Observable<WorkflowDTO>
-
-  constructor(private platformApiService: PlatformApiService) { }
-
-  ngOnInit(): void {
-    this.pluginData = this.platformApiService.getWorkflows();
-  }
-
+export class PluginInfoComponent {
+  private readonly api = inject(PlatformApiService);
+  readonly getWorkflows = () => this.api.getWorkflows();
 }

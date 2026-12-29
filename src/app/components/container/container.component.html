@@ -1,53 +1,20 @@
-<main class="mainContainer">
-    <mefdev-central-page>
-        <mefdev-central-page-row>
-            <mefdev-manage-page>
-                <ng-template #card_title>
-                    {{ 'Basic request demo plugin' | translate}}
-                </ng-template>
-                <mefdev-tabset 
-                    tabAnimation="slide-left" 
-                    [ShowPagination]="false" 
-                    (SelectChange)="tabsetSelectChange($event)" 
-                    [SelectedIndex]="currentTabIndex">
-                    <mefdev-tab>
-                        <ng-template #TabHeading>
-                            {{ 'Plugin information' | translate }}
-                        </ng-template>
-                        <app-platform-data *ngIf="currentTabIndex == 0"></app-platform-data>
-                    </mefdev-tab>
-                    <mefdev-tab>
-                        <ng-template #TabHeading>
-                            {{ 'Request to platform' | translate }}
-                        </ng-template>
-                        <app-plugin-info *ngIf="currentTabIndex == 1"></app-plugin-info>
-                    </mefdev-tab>
-                    <mefdev-tab>
-                        <ng-template #TabHeading>
-                            {{ 'Request to plugin API' | translate }}
-                        </ng-template>
-                        <app-plugin-api *ngIf="currentTabIndex == 2"></app-plugin-api>
-                    </mefdev-tab>
-                    <mefdev-tab>
-                        <ng-template #TabHeading>
-                            {{ 'SSE' | translate }}
-                        </ng-template>
-                        <app-sse *ngIf="currentTabIndex == 3"></app-sse>
-                    </mefdev-tab>
-                    <mefdev-tab>
-                        <ng-template #TabHeading>
-                            {{ 'BPMN' | translate }}
-                        </ng-template>
-                        <app-bpmn *ngIf="currentTabIndex == 4"></app-bpmn>
-                    </mefdev-tab>
-                    <mefdev-tab>
-                        <ng-template #TabHeading>
-                            {{ 'Assets access' | translate }}
-                        </ng-template>
-                        <app-assets-access *ngIf="currentTabIndex == 5"></app-assets-access>
-                    </mefdev-tab>
-                </mefdev-tabset>
-            </mefdev-manage-page>
-        </mefdev-central-page-row>
-    </mefdev-central-page>
-</main>
+<section aria-label="MEF.DEV request demo">
+  <header>
+    <h1>Request demo</h1>
+    <span>{{ demo.profile.alias }} / {{ demo.profile.pluginUiName }}</span>
+  </header>
+  <nav aria-label="Examples">
+    @for (path of paths; track path) {
+      <button type="button" [attr.aria-current]="demo.active() === path ? 'page' : null"
+              (click)="demo.select(path)">{{ labels()[tabs[path]] || tabs[path] }}</button>
+    }
+  </nav>
+  @switch (demo.active()) {
+    @case ('plugin-information') { <app-platform-data /> }
+    @case ('request-to-platform') { <app-plugin-info /> }
+    @case ('request-to-plugin-api') { <app-plugin-api /> }
+    @case ('receive-sse') { <app-sse /> }
+    @case ('bpmn') { <app-bpmn /> }
+    @case ('assets-access') { <app-assets-access /> }
+  }
+</section>

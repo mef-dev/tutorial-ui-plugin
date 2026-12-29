@@ -1,38 +1,38 @@
-import { Component, OnInit } from '@angular/core';
-import { TranslateService } from '@ngx-translate/core';
-import { ActivatedRoute, NavigationEnd, Router } from '@angular/router';
-
-export const tabPaths = ['plugin-information', 'request-to-platform', 'request-to-plugin-api', 'receive-sse', 'bpmn', 'assets-access'];
+import { Component, DestroyRef, inject, signal } from '@angular/core';
+import { tabPaths, tabs } from '../../demo';
+import { EndpointService } from '../../services/endpoint.service';
+import { PlatformApiService } from '../../services/platform-api.service';
+import { DEMO } from '../../session';
+import { AssetsAccessComponent } from '../assets-access/assets-access.component';
+import { BpmnComponent } from '../bpmn/bpmn.component';
+import { PlatformDataComponent } from '../platform-data/platform-data.component';
+import { PluginApiComponent } from '../plugin-api/plugin-api.component';
+import { PluginInfoComponent } from '../plugin-info/plugin-info.component';
+import { SseComponent } from '../sse/sse.component';
 
 @Component({
   selector: 'app-container',
+  imports: [AssetsAccessComponent, BpmnComponent, PlatformDataComponent,
+    PluginApiComponent, PluginInfoComponent, SseComponent],
+  providers: [EndpointService, PlatformApiService],
   templateUrl: './container.component.html',
-  styleUrls: ['./container.component.scss'],
+  styleUrl: './container.component.scss',
 })
-export class ContainerComponent implements OnInit {
+export class ContainerComponent {
+  readonly demo = inject(DEMO);
+  readonly paths = tabPaths;
+  readonly tabs = tabs;
+  readonly labels = signal<Record<string, string>>({});
 
-  get currentTabIndex(): number {
-    return tabPaths.findIndex(x => this.router.url.includes(x))
-  }
-
-  constructor(
-    private router: Router,
-    private translateService: TranslateService
-    ) {
-  }
-
-  ngOnInit() {
-    console.log(this.translateService.instant('Translate instant!'));
-  }
-
-  tabsetSelectChange(event: any) {
-    const urlList = this.router.url.split('/');
-    let newUrl = '/';
-    for (let i = 1; i < urlList.length - 1; i++) {
-      newUrl += `${urlList[i]}/`;      
-    }
-    newUrl += tabPaths[event.index]
-
-    this.router.navigateByUrl(newUrl);
+  constructor() {
+    const language = this.demo.locale.toLowerCase().split(/[-_]/)[0];
+    if (!['uk', 'ru'].includes(language)) return;
+    const controller = new AbortController();
+    inject(DestroyRef).onDestroy(() => controller.abort());
+    const url = inject(EndpointService).assets + 'i18n/' + language + '.json';
+    fetch(url, { credentials: 'omit', signal: controller.signal })
+      .then(response => response.ok ? response.json() : {})
+      .then(labels => this.labels.set(labels))
+      .catch(() => { /* English labels are built in. */ });
   }
 }

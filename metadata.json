@@ -4,35 +4,42 @@
   "description": "basic-request-demo",
   "pluginMefName": "TestPlugin",
   "dependencies": [],
-  "config":{
-    "routesUI":[
+  "config": {
+    "routesUI": [
       {
-          "lang":"en",
-          "routerLink":"plugin-information",
-          "label":"Main information"
+        "lang": "en",
+        "routerLink": "plugin-information",
+        "label": "Main information"
       },
       {
-          "lang":"en",
-          "routerLink":"request-to-platform",
-          "label":"Request to platform"
+        "lang": "en",
+        "routerLink": "request-to-platform",
+        "label": "Request to platform"
       },
       {
-          "lang":"en",
-          "routerLink":"request-to-plugin-api",
-          "label":"Request to plugin"
+        "lang": "en",
+        "routerLink": "request-to-plugin-api",
+        "label": "Request to plugin"
       },
       {
-          "lang":"en",
-          "routerLink":"receive-sse",
-          "label":"SSE test"
+        "lang": "en",
+        "routerLink": "receive-sse",
+        "label": "SSE test"
       },
       {
-          "lang":"en",
-          "routerLink":"bpmn",
-          "label":"BPMN call"
+        "lang": "en",
+        "routerLink": "bpmn",
+        "label": "BPMN call"
+      },
+      {
+        "lang": "en",
+        "routerLink": "assets-access",
+        "label": "Assets"
       }
     ]
   },
   "externalUrl": null,
-  "configuration": "{ \"someProp\": \"some value\" }"
+  "configuration": "{ \"someProp\": \"some value\" }",
+  "artifactType": "JS",
+  "pluginUIName": "basic-request-demo"
 }

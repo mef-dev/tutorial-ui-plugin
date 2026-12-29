@@ -1,122 +1,58 @@
-# UI package with Backend logic (Portal plugin)
-> **Prerequisites:** Before you begin, make sure you have installed [nodejs](https://nodejs.org) and [@angular/cli](https://www.npmjs.com/package/@angular/cli)*
+# MEF.DEV UI plugin tutorial
 
-> **Note:** This plugin has been tested on the following versions of @angular/cli: [12.2.17](https://www.npmjs.com/package/@angular/cli/v/12.2.17), [13.3.8](https://www.npmjs.com/package/@angular/cli/v/13.3.8), [14.3.0](https://www.npmjs.com/package/@angular/cli/v/14.2.11), [15.2.8](https://www.npmjs.com/package/@angular/cli/v/15.2.8), [16.2.8](https://www.npmjs.com/package/@angular/cli/v/16.2.8)
+Build a frontend for the [C# backend tutorial](https://github.com/mef-dev/tutorial-backend-plugin). This Angular 22 example uses Native Federation v4 and [Connector 17.6.0](https://www.npmjs.com/package/@natec/mef-dev-platform-connector/v/17.6.0). It demonstrates an installation profile, a platform request, backend calls, server-sent events, a BPMN workflow and versioned assets.
 
-This repository serves as an extended example of a package within the [mef.dev](https://mef.dev/) platform.
+## Install
 
-This plugin does **not** include business logic implementation. Its purpose is to demonstrate the Angular project design for interaction with a custom backend within the platform.
+Use Node.js 24.15 and npm. From the project root, run `npm ci`. The lockfile supplies the Angular CLI.
 
-The repository is intended to run as a `Portal` type of package together with the package: [tutorial-backend-plugin](https://github.com/mef-dev/tutorial-backend-plugin).
+In **My plugins**, register the UI name `basic-request-demo` in your test namespace. The examples use `sales`. For the backend examples, install the matching `TestPlugin` artifact in the same namespace. If this is a new registration, [build and upload the UI](#build-and-upload-the-ui) first. The local server reads the profile of an installed version.
 
-The process of building and uploading packages does not differ from previous guides, except for selecting the `Portal` type of package during registration. This type of package is oriented towards Frontend + Backend operation; therefore, the data for the frontend and backend components should be configured properly.
+## Run locally with an ApiKey
 
-> Refer to the [guide to register a package into the platform](https://platform.mef.dev/dev_guides/upload_ui_plugin.md).
+1. In **Settings → Credentials → Namespace**, create a short-lived **ApiKey** scoped to the namespace that owns the test installation. Grant only the permissions required by the examples you plan to run.
+2. Add `http://localhost:4210` to **Sources**. The scheme, hostname and port must match the browser origin.
+3. Copy [local/config.example.json](local/config.example.json) to `local/config.json`. Set `apiUrl` to your trusted HTTPS API origin without a path, change `alias` to your namespace and paste the raw key into `apiKey`. Git ignores this file.
+4. Run `npm start` and open [Plugin information](http://localhost:4210/plugin-information).
 
+Check the Network panel for a successful `GET /api/v2/plugins/sales/basic-request-demo/ui-profile`. The [local bootstrap](src/bootstrap.local.ts) attaches the key through the connector interceptor only for `/api/` on the configured API origin. Basic authentication is deprecated. The local server exposes the configuration to its browser clients. Keep the server on localhost, never share the config or request headers and revoke the key after testing.
 
-## @natec/mef-dev-platform-connector
-This demo serves as a practical illustration of leveraging the capabilities offered by the [@natec/mef-dev-platform-connector](https://www.npmjs.com/package/@natec/mef-dev-platform-connector) library. 
+If preflight fails, check **Sources**. For a 401 or 403 check the caller, expiry and permissions. For a 404 check the alias, registered UI name and installed version. The backend and BPMN examples can require additional permissions even when the profile loads.
 
->Familiarizing yourself with the description of the library and its functionality will greatly aid in understanding the subsequent sections.
+## Try the six examples
 
-## Project name and pluginUIName
+| Route | What to try |
+| --- | --- |
+| `plugin-information` | Check the installation alias, profile, API bases and asset path. |
+| `request-to-platform` | Select **List workflows** to read definitions from the platform API. |
+| `request-to-plugin-api` | Read record 12 from the backend export `restresource`. **Create item** writes a test record. Use a test tenant. |
+| `receive-sse` | Connect, send a message and watch for the event. Leaving the tab closes the connection. The demo retains 50 entries and stops after one million characters. |
+| `bpmn` | Run a test flow called `simple-flow-example` in the caller's personal library `MyDrafts` with `{ "hello": "World" }`. Set the actual library in [EndpointService](src/app/services/endpoint.service.ts) if it differs. A namespace key may have different access from your signed-in user. |
+| `assets-access` | Load an image relative to the selected release's manifest. |
 
-The `pluginUIName` serves as the primary identifier for the UI plugin within the platform. You only need to set this value once during registration. If you intend to reuse this repository, the first step is to update the project name and base selector.
+The [API client](src/app/services/platform-api.service.ts) uses the profile's `pluginApiUrl` for the backend and `platformApiUrl` for the platform. Each base must point to a versioned API on the configured origin. The two API versions may differ. Only explicit button clicks create records, send messages or start workflows.
 
-In this repository, the project name is`basic-request-demo`. Replace occurrences of this text with your desired pluginUIName.
+## Build and upload the UI
 
-Important places to update:
-* \angular.json
-* \package.json (property `name`)
-* \src\app\app.component.ts (main component selector)
-* \src\index.html (main component selector)
-* \src\app\resolvers\platform-connection.resolver.ts (seting options for PlatformHelper)
+Stop the development server and run the following commands from the project root. No credentials are needed.
 
-For more information about the base selector, refer to [this guide](https://platform.mef.dev/dev_guides/first_ui_plugin.md#3-changing-the-base-selector)
-
-## Routes feature
-
-To ensure proper routing functionality, it's essential that all actual paths are contained within the children section. Failure to do so may lead to unpredictable behavior, where navigating within the plugin modifies the entire path, including platform navigation. While this won't render the plugin inoperable, it can make further use of the platform unpredictable.
-
-> **Update:** `PlatformHelper.updatePluginsRoutes(...)` is no longer required. Routes are now registered directly.
-
-```ts
-// src/app/app-routing.module.ts
-const routes: Routes = [
-  {
-    path: "",
-    children: [
-      // insert routes here
-    ]
-  }
-];
+```sh
+npm test
+npm run verify
 ```
 
-## Platform Initialization (via APP_INITIALIZER)
-Starting from version ^16.4.8, platform initialization and fallback configuration are handled in AppModule using APP_INITIALIZER and APP_BASE_HREF.
+The verification command runs `npm run build:plugin` and checks the output in `dist/basic-request-demo`. It verifies the two entries, host contract, metadata, versions, chunks, assets and exclusion of the local configuration. To package the build on macOS or Linux, create a fresh ZIP from **inside** the output directory.
 
-Instead of using a resolver, the logic now runs automatically during app startup:
-
-```ts
-{
-  provide: APP_INITIALIZER,
-  deps: [HttpClient, TranslateService],
-  useFactory: initPlatform,
-  multi: true,
-},
-{
-  provide: APP_BASE_HREF,
-  useFactory: PlatformHelper.getAppBasePath,
-}
+```sh
+(cd dist/basic-request-demo && test ! -e ../basic-request-demo.zip && zip -qr ../basic-request-demo.zip .)
+unzip -l dist/basic-request-demo.zip
 ```
 
-This ensures:
-* Fallback to sandbox configuration in development mode
-* Platform options are loaded before bootstrapping the app
-* Base href is properly resolved inside the platform
+Check that `remoteEntry.json`, `metadata.json`, `version.json` and the generated scripts are at the archive root. Upload the UI ZIP in **My plugins**, select the version for your test tenant and open `/console/plugins/sales/basic-request-demo/plugin-information`. Test navigation and browser Back. Use a new package version and a fresh ZIP for the next release. Keep any CI publication credentials separate from the local development key.
 
-## environment.ts
-Basic Auth fallback is still configured via environment:
-```ts
-headers: {
-  'Authorization': `Basic ${btoa((environment as any).bauth)}`
-}
-```
+## How the shell loads this plugin
 
-## MefDevAuthInterceptor
-If you need to add MEF.DEV Platform security headers to any HTTP request, you can achieve this by using the MefDevAuthInterceptor. This interceptor automatically adds headers from the PlatformHelper options.
-
-Here's an example of how to initialize this feature:
-```ts
-{
-  provide: HTTP_INTERCEPTORS,
-  useClass: MefDevAuthInterceptor,
-  multi: true
-},
-```
-## Assets
-
-After publication, the relative location where Angular assets are stored changes. While debugging on a local machine, the path is , but if the plugin is running under the platform, this path changes. For simple resolving of asset paths, it is recommended to use the [PlatformHelper.getAssetUrl() method](https://www.npmjs.com/package/@natec/mef-dev-platform-connector#general-methods). This method contains URL resolving logic, allowing you to avoid manually changing URLs to assets.
-
-## Translation implementation
-
-Built on [@ngx-translate/core](https://www.npmjs.com/package/@ngx-translate/core). The problem is that plug-in assets in the case of working within the platform are in an unusual location.
-
-To obtain assets, the platform provides their location by @natec/mef-dev-platform-connector.
-
-A custom loader is used for this solution case:
-```ts
-TranslateModule.forRoot({
-  loader: {
-    provide: TranslateLoader,
-    useClass: CustomLoader,
-    deps: [HttpClient],
-  }
-}),
-```
-
-## Package scripts
-
-In package.json, there are basic scripts provided for development and publishing purposes.
-
-For more information about these scripts, you can find detailed documentation [here](https://www.npmjs.com/package/@natec/mef-dev-platform-connector#scripts) and [here](https://platform.mef.dev/dev_guides/first_ui_plugin.md#7-build-and-deploy).
+- [Federation configuration](federation.config.mjs) names the remote after the package and version. The registration uses only the package name.
+- [./Routes](src/app/entry.routes.ts) exports child routes. The shell supplies an authenticated HTTP client and installation context. The parent route resolves one profile for its children.
+- [./Mount](src/app/mount.ts) negotiates the host contract before loading the [isolated application](src/app/mount-body.ts). It reuses the host profile, honors navigation and aborts, and can refresh a rejected GET once. It does not replay writes.
+- Local development uses a separate bootstrap. Production replaces it with an inert entry. The shell chooses the remote entry and owns the session in both hosted modes.

@@ -1,7 +1,11 @@
-import { platformBrowserDynamic } from '@angular/platform-browser-dynamic';
+import { initFederation } from '@angular-architects/native-federation';
 
-import { AppModule } from './app/app.module';
-
-
-platformBrowserDynamic().bootstrapModule(AppModule)
-  .catch(err => console.error(err));
+if (location.hostname === 'localhost' && document.querySelector('body > basic-request-demo[data-local]')) {
+  initFederation({})
+    .then(() => import('./bootstrap.local'))
+    .then(module => module.start())
+    .catch(() => {
+      const root = document.querySelector('basic-request-demo[data-local]');
+      if (root) root.textContent = 'Check local/config.json, your namespace and the allowed localhost origin.';
+    });
+}

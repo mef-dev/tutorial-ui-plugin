@@ -1,0 +1,6 @@
+{
+  "contractVersion": 2,
+  "minContractVersion": 1,
+  "requiredCapabilities": ["auth", "navigation", "pageTitles", "profile"],
+  "optionalCapabilities": ["locale"]
+}

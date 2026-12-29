@@ -1,32 +1,35 @@
-import { Injectable } from '@angular/core';
-import { PlatformHelper } from '@natec/mef-dev-platform-connector';
+import { Injectable, inject } from '@angular/core';
+import { PLUGIN_HOST_CONTEXT } from '@natec/mef-dev-platform-connector/plugin-context';
+import { apiBase } from '../demo';
+import { DEMO } from '../session';
 
-@Injectable({
-  providedIn: 'root'
-})
+@Injectable()
 export class EndpointService {
+  private readonly context = inject(PLUGIN_HOST_CONTEXT);
+  private readonly profile = inject(DEMO).profile;
 
-  constructor() { }
-  
-  //Backend plugin
-  get getInfo():string {
-    return `${PlatformHelper.PluginDataSync!.pluginApiUrl!}/${PlatformHelper.PluginDataSync!.alias}/restresource/12`
-  }
-  get createItem():string {
-    return `${PlatformHelper.PluginDataSync!.pluginApiUrl!}/${PlatformHelper.PluginDataSync!.alias}/restresource/create-item`
+  get platform() {
+    return apiBase(this.profile.platformApiUrl, this.context.apiUrl);
   }
 
-    
-  //BPMN
-  get bpmnWorkflows():string {
-    return `${PlatformHelper.PluginDataSync!.platformApiUrl}/bpmn/flowdefinitions`
-  }
-  getBpmnCallUrl(
-    accessType: 'personal' | 'tenant' = 'personal', 
-    libName: string = 'MyDrafts', 
-    flowName: string = 'simple-flow-example', 
-    debugMode: boolean = false):string {
-    return `${PlatformHelper.PluginDataSync!.platformApiUrl}/bpmn/flowdefinitions/${accessType}/${libName}/${flowName}/Start.json?debug=${debugMode}&async=false&run=auto`
+  get resource() {
+    const base = apiBase(this.profile.pluginApiUrl, this.context.apiUrl);
+    return base + '/' + encodeURIComponent(this.profile.alias) + '/restresource';
   }
 
+  get bpmnWorkflows() {
+    return this.platform + '/bpmn/flowdefinitions';
+  }
+
+  get bpmnCall() {
+    return this.bpmnWorkflows + '/personal/MyDrafts/simple-flow-example/Start.json';
+  }
+
+  get stream() {
+    return this.platform + '/message/sse';
+  }
+
+  get assets() {
+    return new URL('assets/', new URL(this.context.remoteEntry, document.baseURI)).href;
+  }
 }

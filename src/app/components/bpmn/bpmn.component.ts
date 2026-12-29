@@ -1,31 +1,14 @@
-import { Component, OnInit } from '@angular/core';
-import { PlatformApiService } from 'src/app/services/platform-api.service';
+import { Component, inject } from '@angular/core';
+import { PlatformApiService } from '../../services/platform-api.service';
+import { ResponseComponent } from '../response.component';
 
 @Component({
   selector: 'app-bpmn',
+  imports: [ResponseComponent],
   templateUrl: './bpmn.component.html',
-  styleUrls: ['./bpmn.component.scss']
+  styles: ['button { margin: 0 .5rem .5rem 0; padding: .5rem 1rem; cursor: pointer; }'],
 })
-export class BpmnComponent implements OnInit {
-  
-  constructor(private platformApiService: PlatformApiService) {}
-
-  status: 'inProgress' | 'nullResp' | 'errorResp' | 'ok';  
-  resp: any = null;
-
-  ngOnInit(): void {
-    this.status = 'inProgress';
-    this.platformApiService.executeStandartBpmn({ hello: 'World' }).subscribe({
-      next: (v) => {
-        console.log(v);
-        this.resp = v;
-        this.status = v ? 'ok' : 'nullResp';
-      },
-      error: (e) => {
-        console.error(e);
-        this.resp = e;
-        this.status = 'errorResp';
-      }
-    })
-  }
+export class BpmnComponent {
+  private readonly api = inject(PlatformApiService);
+  readonly runFlow = () => this.api.runFlow();
 }

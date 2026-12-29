@@ -1,114 +1,101 @@
 {
   "$schema": "./node_modules/@angular/cli/lib/config/schema.json",
-  "cli": {
-    "analytics": false
-  },
   "version": 1,
-  "newProjectRoot": "projects",
   "projects": {
     "basic-request-demo": {
       "projectType": "application",
-      "schematics": {
-        "@schematics/angular:component": {
-          "style": "scss"
-        },
-        "@schematics/angular:application": {
-          "strict": true
-        }
-      },
       "root": "",
       "sourceRoot": "src",
-      "prefix": "app",
       "architect": {
         "build": {
-          "builder": "ngx-build-plus:browser",
+          "builder": "@angular/build:application",
           "options": {
-            "outputPath": "dist/basic-request-demo",
+            "outputPath": {
+              "base": "dist/basic-request-demo",
+              "browser": ""
+            },
             "index": "src/index.html",
-            "main": "src/main.ts",
-            "polyfills": "src/polyfills.ts",
+            "browser": "src/main.ts",
+            "polyfills": [
+              "es-module-shims"
+            ],
             "tsConfig": "tsconfig.app.json",
-            "inlineStyleLanguage": "scss",
-            "assets": [
-              "src/favicon.ico",
-              "src/assets",
-              "src/version.json"
-            ],
             "styles": [
-              "node_modules/bootstrap/scss/bootstrap.scss",
-              "node_modules/@natec/mef-dev-ui-kit/src/lib/styles/pg/core.scss",
-              "node_modules/font-awesome/scss/font-awesome.scss",
               "src/styles.scss"
-            ],
-            "scripts": []
+            ]
           },
           "configurations": {
             "production": {
-              "budgets": [
+              "outputHashing": "none",
+              "assets": [
+                "src/assets",
+                "src/favicon.ico",
+                "src/version.json",
                 {
-                  "type": "initial",
-                  "maximumWarning": "500kb",
-                  "maximumError": "5mb"
-                },
-                {
-                  "type": "anyComponentStyle",
-                  "maximumWarning": "2kb",
-                  "maximumError": "8kb"
+                  "glob": "metadata.json",
+                  "input": ".",
+                  "output": "/"
                 }
               ],
               "fileReplacements": [
                 {
-                  "replace": "src/environments/environment.ts",
-                  "with": "src/environments/environment.prod.ts"
+                  "replace": "src/main.ts",
+                  "with": "src/hosted.ts"
                 }
-              ],
-              "outputHashing": "all"
+              ]
             },
             "development": {
-              "buildOptimizer": false,
               "optimization": false,
-              "vendorChunk": true,
-              "extractLicenses": false,
-              "sourceMap": true,
-              "namedChunks": true
+              "assets": [
+                "src/assets",
+                "src/favicon.ico",
+                {
+                  "glob": "config.json",
+                  "input": "local",
+                  "output": "local"
+                }
+              ]
             }
           },
           "defaultConfiguration": "production"
         },
-        "serve": {
-          "builder": "ngx-build-plus:dev-server",
+        "serve-original": {
+          "builder": "@angular/build:dev-server",
           "configurations": {
-            "production": {
-              "browserTarget": "basic-request-demo:build:production"
-            },
             "development": {
-              "browserTarget": "basic-request-demo:build:development"
+              "buildTarget": "basic-request-demo:build:development",
+              "port": 4210,
+              "host": "localhost"
             }
-          },
-          "defaultConfiguration": "development"
-        },
-        "extract-i18n": {
-          "builder": "ngx-build-plus:extract-i18n",
-          "options": {
-            "browserTarget": "basic-request-demo:build"
           }
         },
-        "test": {
-          "builder": "ngx-build-plus:karma",
+        "nf-serve": {
+          "builder": "@angular-architects/native-federation:build",
           "options": {
-            "main": "src/test.ts",
-            "polyfills": "src/polyfills.ts",
-            "tsConfig": "tsconfig.spec.json",
-            "karmaConfig": "karma.conf.js",
-            "inlineStyleLanguage": "scss",
-            "assets": [
-              "src/favicon.ico",
-              "src/assets"
+            "projectName": "basic-request-demo",
+            "tsConfig": "tsconfig.app.json",
+            "entryPoints": [
+              "src/main.ts"
             ],
-            "styles": [
-              "src/styles.scss"
-            ],
-            "scripts": []
+            "target": "basic-request-demo:serve-original:development",
+            "dev": true,
+            "devServer": true,
+            "port": 4210
+          }
+        },
+        "nf-build": {
+          "builder": "@angular-architects/native-federation:build",
+          "options": {
+            "projectName": "basic-request-demo",
+            "tsConfig": "tsconfig.app.json",
+            "entryPoints": [
+              "src/main.ts"
+            ]
+          },
+          "configurations": {
+            "production": {
+              "target": "basic-request-demo:build:production"
+            }
           }
         }
       }

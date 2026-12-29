@@ -1,4 +1,9 @@
-.mainContainer {
-  min-height: 100vh;
-  height: auto;
-}
+:host { display: block; font: 1rem/1.5 system-ui, sans-serif; }
+section { max-width: 64rem; margin: auto; padding: 1.5rem; overflow-wrap: anywhere; }
+header, nav { display: flex; gap: .75rem; flex-wrap: wrap; align-items: center; }
+header { justify-content: space-between; }
+nav { padding-bottom: 1rem; border-bottom: 1px solid #a6b8c8; }
+button { font: inherit; background: transparent; color: inherit; cursor: pointer;
+  padding: .45rem .8rem; border: 1px solid #859db0; border-radius: .4rem; }
+button[aria-current] { background: #124a80; border-color: #124a80; color: white; }
+button:hover { text-decoration: underline; }

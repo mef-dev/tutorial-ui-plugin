@@ -1,28 +1,15 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, inject } from '@angular/core';
 import { PlatformApiService } from '../../services/platform-api.service';
-import { Observable } from 'rxjs';
+import { ResponseComponent } from '../response.component';
 
 @Component({
   selector: 'app-plugin-api',
+  imports: [ResponseComponent],
   templateUrl: './plugin-api.component.html',
-  styleUrls: ['./plugin-api.component.scss']
+  styles: ['button { margin: 0 .5rem .5rem 0; padding: .5rem 1rem; cursor: pointer; }'],
 })
-export class PluginApiComponent implements OnInit {
-
-  getData: Observable<any>;
-  postData: any;
-
-  constructor(private platformApiService: PlatformApiService) { }
-
-  ngOnInit(): void {
-    const objectToSend = {
-      name: 'walkdog'
-    }
-
-    this.getData = this.platformApiService.pluginGetRequest();
-    this.platformApiService.pluginPostRequest(objectToSend).subscribe(value => {
-      this.postData = value;
-    })
-  }
-
+export class PluginApiComponent {
+  private readonly api = inject(PlatformApiService);
+  readonly pluginGetRequest = () => this.api.pluginGetRequest();
+  readonly pluginPostRequest = () => this.api.pluginPostRequest();
 }
